@@ -1,0 +1,10 @@
+{
+  "name": "clariq-phonepedia-front-only-mvp",
+  "version": "1.1.0",
+  "description": "Front-End only offline MVP for ClariQ PhonePedia",
+  "type": "module",
+  "scripts": {
+    "dev": "node local-server.js",
+    "start": "node local-server.js"
+  }
+}

@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClariQ — Is the Clarity for you</title>
+<!-- Offline-first build: Tailwind fallback CSS is bundled locally. -->
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/offline-tailwind-fallback.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #000; color: #fff; font-family: 'Outfit', sans-serif; }
+
+  /* ── Aurora keyframes ── */
+  
+  @keyframes aurora-drift-home {
+    0%   { transform: translateX(-5%) translateY(-3%) scale(1.0); opacity: 0.7; }
+    100% { transform: translateX(5%) translateY(3%) scale(1.08); opacity: 1; }
+  }
+  @keyframes aurora-drift2-home {
+    0%   { transform: translateX(4%) translateY(4%) scale(1.05); opacity: 0.5; }
+    100% { transform: translateX(-4%) translateY(-4%) scale(0.95); opacity: 0.9; }
+  }
+
+  @keyframes aurora-drift-chat {
+    0%   { transform: translateX(-5%) translateY(-3%) scale(1.0); opacity: 0.7; }
+    100% { transform: translateX(5%) translateY(3%) scale(1.08); opacity: 1; }
+  }
+  @keyframes aurora-drift2-chat {
+    0%   { transform: translateX(4%) translateY(4%) scale(1.05); opacity: 0.5; }
+    100% { transform: translateX(-4%) translateY(-4%) scale(0.95); opacity: 0.9; }
+  }
+
+  @keyframes aurora-drift-recommendations {
+    0%   { transform: translateX(-5%) translateY(-3%) scale(1.0); opacity: 0.7; }
+    100% { transform: translateX(5%) translateY(3%) scale(1.08); opacity: 1; }
+  }
+  @keyframes aurora-drift2-recommendations {
+    0%   { transform: translateX(4%) translateY(4%) scale(1.05); opacity: 0.5; }
+    100% { transform: translateX(-4%) translateY(-4%) scale(0.95); opacity: 0.9; }
+  }
+
+  @keyframes aurora-drift-browse {
+    0%   { transform: translateX(-5%) translateY(-3%) scale(1.0); opacity: 0.7; }
+    100% { transform: translateX(5%) translateY(3%) scale(1.08); opacity: 1; }
+  }
+  @keyframes aurora-drift2-browse {
+    0%   { transform: translateX(4%) translateY(4%) scale(1.05); opacity: 0.5; }
+    100% { transform: translateX(-4%) translateY(-4%) scale(0.95); opacity: 0.9; }
+  }
+
+  @keyframes aurora-drift-support {
+    0%   { transform: translateX(-5%) translateY(-3%) scale(1.0); opacity: 0.7; }
+    100% { transform: translateX(5%) translateY(3%) scale(1.08); opacity: 1; }
+  }
+  @keyframes aurora-drift2-support {
+    0%   { transform: translateX(4%) translateY(4%) scale(1.05); opacity: 0.5; }
+    100% { transform: translateX(-4%) translateY(-4%) scale(0.95); opacity: 0.9; }
+  }
+
+  @keyframes aurora-drift-dashboard {
+    0%   { transform: translateX(-5%) translateY(-3%) scale(1.0); opacity: 0.7; }
+    100% { transform: translateX(5%) translateY(3%) scale(1.08); opacity: 1; }
+  }
+  @keyframes aurora-drift2-dashboard {
+    0%   { transform: translateX(4%) translateY(4%) scale(1.05); opacity: 0.5; }
+    100% { transform: translateX(-4%) translateY(-4%) scale(0.95); opacity: 0.9; }
+  }
+
+
+  /* ── SPA page transitions ── */
+  .page { display: none; }
+  .page.active {
+    display: block;
+    animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Push content below fixed global nav (60px) + breadcrumb (28px) ── */
+  .page > div:first-child { padding-top: 88px !important; }
+
+  /* ── Hide each page's own header/nav (replaced by global nav) ── */
+  .page > div > header:first-child,
+  .page > div > nav:first-child {
+    display: none !important;
+  }
+
+  /* ════════════════════════════════════
+     GLOBAL NAV
+  ════════════════════════════════════ */
+  #global-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 60px;
+    z-index: 9999;
+    background: rgba(0,0,0,0.80);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+  }
+  #global-nav .logo {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    text-decoration: none; color: #fff;
+  }
+  #global-nav .logo-icon {
+    width: 34px; height: 34px; background: #8B0000; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(139,0,0,0.5);
+  }
+  #global-nav .logo-text {
+    font-size: 17px; font-weight: 800; letter-spacing: -0.04em;
+  }
+  #global-nav .nav-links {
+    display: flex; align-items: center; gap: 1.8rem;
+  }
+  .nav-link {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: rgba(255,255,255,0.45);
+    cursor: pointer; border: none; background: none;
+    padding: 4px 0; border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    font-family: 'Outfit', sans-serif;
+  }
+  .nav-link:hover { color: rgba(255,255,255,0.85); }
+  .nav-link.active { color: #fff; border-bottom-color: #8B0000; }
+  #global-nav .cta-btn {
+    padding: 8px 22px; background: #8B0000; border: none; border-radius: 100px;
+    color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.06em; font-family: 'Outfit', sans-serif;
+    transition: background .2s, box-shadow .2s;
+    box-shadow: 0 0 20px rgba(139,0,0,0.35);
+  }
+  #global-nav .cta-btn:hover { background: #a80000; box-shadow: 0 0 28px rgba(139,0,0,0.55); }
+
+  /* ── Breadcrumb ── */
+  #breadcrumb {
+    position: fixed; top: 60px; left: 0; right: 0;
+    height: 28px; z-index: 9998;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center;
+    padding: 0 2rem; gap: 6px;
+    font-size: 10px; letter-spacing: 0.05em;
+    color: rgba(255,255,255,0.3);
+  }
+  #breadcrumb .bc-sep { color: rgba(139,0,0,0.7); }
+  #breadcrumb .bc-page { color: rgba(255,255,255,0.6); font-weight: 600; }
+
+  /* ── Journey Progress Widget ── */
+  #journey-widget {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    background: rgba(8,8,8,0.92);
+    border: 1px solid rgba(139,0,0,0.25);
+    border-radius: 18px; padding: 14px 18px;
+    min-width: 168px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+  }
+  #journey-widget .jw-title {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: #8B0000; margin-bottom: 10px;
+  }
+  .jp-step {
+    display: flex; align-items: center; gap: 9px;
+    padding: 4px 0; cursor: pointer;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.04em;
+    color: rgba(255,255,255,0.35); transition: color .2s;
+  }
+  .jp-step:hover { color: rgba(255,255,255,0.8); }
+  .jp-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    flex-shrink: 0; transition: background .3s, box-shadow .3s;
+  }
+  .jp-step.done .jp-dot { background: #8B0000; }
+  .jp-step.done { color: rgba(255,255,255,0.55); }
+  .jp-step.current .jp-dot {
+    background: #ff1a1a;
+    box-shadow: 0 0 8px rgba(255,26,26,0.7);
+  }
+  .jp-step.current { color: #fff; font-weight: 700; }
+  .jp-connector {
+    width: 1px; height: 8px; background: rgba(139,0,0,0.2);
+    margin-left: 3px;
+  }
+
+  /* ══════════════════════════════════════
+     CUSTOM CURSOR
+  ══════════════════════════════════════ */
+  * { cursor: none !important; }
+  #pinq-cursor {
+    position: fixed; top: 0; left: 0; z-index: 999999;
+    pointer-events: none;
+    mix-blend-mode: difference;
+  }
+  #pinq-cursor .cursor-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: #ff1a1a;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease;
+    box-shadow: 0 0 12px rgba(255,26,26,0.8);
+  }
+  #pinq-cursor .cursor-ring {
+    position: absolute;
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(255,26,26,0.5);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s ease, width 0.25s ease, height 0.25s ease, opacity 0.2s ease;
+  }
+  body:has(button:hover) #pinq-cursor .cursor-dot,
+  body:has(a:hover) #pinq-cursor .cursor-dot {
+    width: 14px; height: 14px;
+  }
+  body:has(button:hover) #pinq-cursor .cursor-ring,
+  body:has(a:hover) #pinq-cursor .cursor-ring {
+    width: 56px; height: 56px;
+    opacity: 0.3;
+  }
+
+  /* ══════════════════════════════════════
+     SCROLL REVEAL
+  ══════════════════════════════════════ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* ══════════════════════════════════════
+     GLITCH TEXT EFFECT
+  ══════════════════════════════════════ */
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+  .glitch::before {
+    color: #ff1a1a;
+    animation: glitch-1 3s infinite steps(1);
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+  }
+  .glitch::after {
+    color: #fff;
+    animation: glitch-2 3s infinite steps(1);
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+  @keyframes glitch-1 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(-3px, 1px); opacity: 0.7; }
+    94% { transform: translate(3px, -1px); opacity: 0.7; }
+    96% { transform: translate(-2px, 2px); opacity: 0.7; }
+  }
+  @keyframes glitch-2 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    93% { transform: translate(3px, -1px); opacity: 0.7; }
+    95% { transform: translate(-3px, 1px); opacity: 0.7; }
+    97% { transform: translate(2px, -2px); opacity: 0.7; }
+  }
+
+  /* ══════════════════════════════════════
+     HERO FLOAT ANIMATION
+  ══════════════════════════════════════ */
+  @keyframes hero-float {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-18px) rotate(1deg); }
+  }
+  #removed-old-mascot-hero {
+    animation: hero-float 5s ease-in-out infinite !important;
+    filter: drop-shadow(0 20px 60px rgba(139,0,0,0.4));
+  }
+
+  /* ══════════════════════════════════════
+     BUTTON PULSE GLOW
+  ══════════════════════════════════════ */
+  @keyframes btn-pulse {
+    0%, 100% { box-shadow: 0 0 30px rgba(139,0,0,0.5), 0 0 60px rgba(139,0,0,0.2); }
+    50% { box-shadow: 0 0 50px rgba(139,0,0,0.8), 0 0 100px rgba(139,0,0,0.4); }
+  }
+  .hero-btn {
+    animation: btn-pulse 2.5s ease-in-out infinite !important;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-btn::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -60%;
+    width: 40%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: skewX(-20deg);
+    animation: btn-shine 3s ease-in-out infinite;
+  }
+  @keyframes btn-shine {
+    0% { left: -60%; }
+    100% { left: 160%; }
+  }
+
+  /* ══════════════════════════════════════
+     FEATURE CARDS HOVER
+  ══════════════════════════════════════ */
+  .feature-card {
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease, border-color 0.3s ease !important;
+  }
+  .feature-card:hover {
+    transform: translateY(-8px) scale(1.02) !important;
+    box-shadow: 0 20px 60px rgba(139,0,0,0.25), 0 0 0 1px rgba(139,0,0,0.3) !important;
+    border-color: rgba(139,0,0,0.4) !important;
+  }
+  .feature-card:hover svg {
+    filter: drop-shadow(0 0 10px rgba(139,0,0,0.6));
+    transform: scale(1.1);
+    transition: all 0.3s ease;
+  }
+
+  /* ══════════════════════════════════════
+     NAV HOVER EFFECT
+  ══════════════════════════════════════ */
+  .nav-link {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: #ff1a1a;
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after,
+  .nav-link.active::after { width: 100%; }
+
+  /* ══════════════════════════════════════
+     FLOATING PARTICLES
+  ══════════════════════════════════════ */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: particle-float linear infinite;
+    opacity: 0;
+  }
+  @keyframes particle-float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100px) scale(1); opacity: 0; }
+  }
+
+  /* ══════════════════════════════════════
+     TYPING EFFECT
+  ══════════════════════════════════════ */
+  .typing-cursor::after {
+    content: '|';
+    color: #ff1a1a;
+    animation: blink 0.8s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ══════════════════════════════════════
+     LOGO SPIN ON HOVER
+  ══════════════════════════════════════ */
+  .logo-icon {
+    transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease !important;
+  }
+  .logo:hover .logo-icon {
+    transform: rotate(360deg) scale(1.1) !important;
+    box-shadow: 0 0 30px rgba(139,0,0,0.8) !important;
+  }
+
+  /* ══════════════════════════════════════
+     SCROLL PROGRESS BAR
+  ══════════════════════════════════════ */
+  #scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #8B0000, #ff1a1a, #ff6666);
+    z-index: 99999;
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px rgba(255,26,26,0.6);
+  }
+
+  /* ══════════════════════════════════════
+     HERO TEXT ANIMATION
+  ══════════════════════════════════════ */
+  @keyframes hero-text-in {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .hero-title {
+    animation: hero-text-in 1s cubic-bezier(0.22,1,0.36,1) 0.3s both !important;
+  }
+  .hero-subtitle {
+    animation: hero-text-in 1s cubic-bezier(0.22,1,0.36,1) 0.5s both !important;
+  }
+  .hero-btn-wrap {
+    animation: hero-text-in 1s cubic-bezier(0.22,1,0.36,1) 0.7s both !important;
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ════ CUSTOM CURSOR ════ -->
+<div id="pinq-cursor">
+  <div class="cursor-dot"></div>
+  <div class="cursor-ring"></div>
+</div>
+
+<!-- ════ SCROLL PROGRESS ════ -->
+<div id="scroll-progress"></div>
+
+<!-- ════ GLOBAL NAV ════ -->
+<nav id="global-nav">
+  <a class="logo" onclick="navigate('home')">
+    <div class="logo-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+           stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 8V4H8"/>
+        <rect width="16" height="12" x="4" y="8" rx="2"/>
+        <path d="M2 14h2"/><path d="M20 14h2"/>
+        <path d="M15 13v2"/><path d="M9 13v2"/>
+      </svg>
+    </div>
+    <span class="logo-text">ClariQ</span>
+  </a>
+
+  <div class="nav-links">
+    <button class="nav-link" id="nav-home"            onclick="navigate('home')">Home</button>
+    <button class="nav-link" id="nav-chat"            onclick="navigate('chat')">AI Chat</button>
+    <button class="nav-link" id="nav-recommendations" onclick="navigate('recommendations')">Picks</button>
+    <button class="nav-link" id="nav-browse"          onclick="navigate('browse')">Browse</button>
+    <button class="nav-link" id="nav-support"         onclick="navigate('support')">Support</button>
+    <button class="nav-link" id="nav-dashboard"       onclick="navigate('dashboard')">Dashboard</button>
+  </div>
+
+  <button class="cta-btn" onclick="navigate('chat')">Start Journey</button>
+</nav>
+
+<!-- ════ BREADCRUMB ════ -->
+<div id="breadcrumb">
+  <span>ClariQ</span>
+  <span class="bc-sep">›</span>
+  <span class="bc-page" id="bc-page">Home</span>
+</div>
+
+<!-- ════ JOURNEY WIDGET ════ -->
+<div id="journey-widget">
+  <div class="jw-title">User Journey</div>
+  <div class="jp-step" id="jp-home"            onclick="navigate('home')">            <div class="jp-dot"></div> Home</div>
+  <div class="jp-connector"></div>
+  <div class="jp-step" id="jp-chat"            onclick="navigate('chat')">            <div class="jp-dot"></div> AI Chat</div>
+  <div class="jp-connector"></div>
+  <div class="jp-step" id="jp-recommendations" onclick="navigate('recommendations')"> <div class="jp-dot"></div> Recommendations</div>
+  <div class="jp-connector"></div>
+  <div class="jp-step" id="jp-browse"          onclick="navigate('browse')">          <div class="jp-dot"></div> Browse Phones</div>
+  <div class="jp-connector"></div>
+  <div class="jp-step" id="jp-support"         onclick="navigate('support')">         <div class="jp-dot"></div> Support</div>
+  <div class="jp-connector"></div>
+  <div class="jp-step" id="jp-dashboard"       onclick="navigate('dashboard')">       <div class="jp-dot"></div> Dashboard</div>
+</div>
+
+
+<!-- ════ PAGE: HOME ════ -->
+<div id="page-home" class="page">
+<div class="min-h-[1024px] bg-[#000000] text-[#FFFFFF] font-[&#39;Outfit&#39;] overflow-x-hidden relative"><div class="absolute inset-0 z-0 pointer-events-none"><div class="aurora-bg" data-page="home" style="
+      position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+      background: radial-gradient(ellipse 120% 60% at 15% 40%, #8B000044 0%, transparent 55%),
+                  radial-gradient(ellipse 80% 50% at 85% 20%, #2d000055 0%, transparent 50%),
+                  radial-gradient(ellipse 60% 80% at 50% 80%, #8B000022 0%, transparent 60%),
+                  #000000;
+    ">
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 100% 40% at 30% 60%, #2d000033 0%, transparent 50%);
+        animation: aurora-drift-home 16s ease-in-out infinite alternate;
+      "></div>
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 70% 50% at 70% 30%, #8B000028 0%, transparent 50%);
+        animation: aurora-drift2-home 24s ease-in-out infinite alternate-reverse;
+      "></div>
+    </div></div><header class="relative z-50 flex items-center justify-between px-8 py-6 max-w-7xl mx-auto"><div class="flex items-center gap-2"><div class="w-10 h-10 bg-[#8B0000] rounded-full flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" id="logo-icon" class="lucide lucide-bot w-6 h-6 text-white"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></div><span class="text-2xl font-bold tracking-tighter">ClariQ</span></div><nav class="hidden md:flex items-center gap-10 text-sm font-medium tracking-wide"><a href="#" class="text-[#FFFFFF] hover:text-[#8B0000] transition-colors">Home</a><a href="#" class="text-slate-400 hover:text-[#8B0000] transition-colors">How it works</a><a href="#" class="text-slate-400 hover:text-[#8B0000] transition-colors">Blog</a><a href="#" class="text-slate-400 hover:text-[#8B0000] transition-colors">Support</a></nav><button class="px-6 py-2 border border-white/20 rounded-full text-sm hover:bg-white/10 transition-all"> Login </button></header><main class="relative z-10 flex flex-col items-center justify-center pt-10 pb-20 px-4 min-h-[calc(100vh-80px)]"><div class="relative w-full max-w-4xl flex flex-col items-center"><div class="relative flex flex-col items-center justify-center text-center mt-64 space-y-8"><button class="group relative px-10 py-5 bg-[#8B0000] text-white text-xl font-bold rounded-2xl shadow-[0_0_50px_rgba(139,0,0,0.5)] hover:scale-105 active:scale-95 transition-all"><span class="relative z-10">Start your journey</span><div class="absolute inset-0 rounded-2xl bg-[#8B0000] blur-xl opacity-0 group-hover:opacity-60 transition-opacity"></div></button><div class="space-y-4"><h1 class="text-5xl md:text-7xl font-bold tracking-tight text-white leading-tight"> The Honest AI Assistant. </h1><p class="text-xl md:text-2xl text-slate-400 max-w-2xl mx-auto leading-relaxed"> Honest AI to help you choose your next phone. </p></div></div></div><div class="mt-32 w-full max-w-7xl px-8 grid grid-cols-1 md:grid-cols-3 gap-12"><div class="bg-white/5 backdrop-blur-md p-8 rounded-3xl border border-white/10"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" id="feature-1" class="lucide lucide-shield-check w-10 h-10 text-[#8B0000] mb-6"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg><h3 class="text-xl font-bold mb-3">Zero Lies.</h3><p class="text-slate-400 leading-relaxed"> Unlike retailers, our wood-nosed friend can't hide the truth. We show you the real cons of every device. </p></div><div class="bg-white/5 backdrop-blur-md p-8 rounded-3xl border border-white/10"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="message-square" aria-hidden="true" id="feature-2" class="lucide lucide-message-square w-10 h-10 text-[#8B0000] mb-6"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg><h3 class="text-xl font-bold mb-3">Brainstorming.</h3><p class="text-slate-400 leading-relaxed"> Chat naturally about your budget, photography needs, and gaming habits to find a perfect match. </p></div><div class="bg-white/5 backdrop-blur-md p-8 rounded-3xl border border-white/10"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bar-chart-3" aria-hidden="true" id="feature-3" class="lucide lucide-bar-chart-3 w-10 h-10 text-[#8B0000] mb-6"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg><h3 class="text-xl font-bold mb-3">Unbiased Data.</h3><p class="text-slate-400 leading-relaxed"> Daily price monitoring and real-world battery tests aggregated into one simple recommendation. </p></div></div></main><footer class="bg-black py-12 border-t border-white/5"><div class="max-w-7xl mx-auto px-8 flex flex-col md:flex-row items-center justify-between gap-8"><div class="text-slate-500 text-sm"> © 2024 ClariQ AI. No strings attached. </div><div class="flex items-center gap-6"><a href="#" class="text-slate-500 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="twitter" aria-hidden="true" id="social-1" class="lucide lucide-twitter w-5 h-5"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg></a><a href="#" class="text-slate-500 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="instagram" aria-hidden="true" id="social-2" class="lucide lucide-instagram w-5 h-5"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg></a><a href="#" class="text-slate-500 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="github" aria-hidden="true" id="social-3" class="lucide lucide-github w-5 h-5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg></a></div></div></footer></div>
+</div>
+
+<!-- ════ PAGE: AI CHAT ════ -->
+<div id="page-chat" class="page">
+<div class="min-h-[1024px] bg-[#000000] text-[#FFFFFF] font-[&#39;Outfit&#39;] flex flex-col relative"><div class="absolute inset-0 z-0 pointer-events-none overflow-hidden"><div class="aurora-bg" data-page="chat" style="
+      position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+      background: radial-gradient(ellipse 120% 60% at 15% 40%, #4a000044 0%, transparent 55%),
+                  radial-gradient(ellipse 80% 50% at 85% 20%, #1a000055 0%, transparent 50%),
+                  radial-gradient(ellipse 60% 80% at 50% 80%, #4a000022 0%, transparent 60%),
+                  #000000;
+    ">
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 100% 40% at 30% 60%, #1a000033 0%, transparent 50%);
+        animation: aurora-drift-chat 27s ease-in-out infinite alternate;
+      "></div>
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 70% 50% at 70% 30%, #4a000014 0%, transparent 50%);
+        animation: aurora-drift2-chat 40s ease-in-out infinite alternate-reverse;
+      "></div>
+    </div></div>
+<!-- ══ Lang Overlay ══ -->
+<div id="lang-overlay" style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(20px);">
+  <div style="background:linear-gradient(135deg,#1a0000 0%,#111 60%,#0d0d0d 100%);border:1px solid rgba(139,0,0,.4);border-radius:28px;padding:48px 40px;max-width:420px;width:90%;text-align:center;box-shadow:0 0 100px rgba(139,0,0,.2),0 0 40px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);">
+    <!-- ClariQ Logo -->
+    <div style="width:64px;height:64px;background:#8B0000;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 0 30px rgba(139,0,0,.5);">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/>
+        <path d="M2 14h2"/><path d="M20 14h2"/>
+        <path d="M15 13v2"/><path d="M9 13v2"/>
+      </svg>
+    </div>
+    <h2 style="font-size:24px;font-weight:800;margin-bottom:6px;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 20px rgba(139,0,0,.4);">ClariQ AI</h2>
+    <p style="color:rgba(255,255,255,.35);font-size:13px;margin-bottom:32px;letter-spacing:.02em;">اختار لغتك / Choose your language</p>
+    <button onclick="startChat('ar')" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:rgba(255,255,255,.85);font-size:15px;font-weight:600;margin-bottom:10px;font-family:Outfit,sans-serif;transition:all .25s;letter-spacing:.01em;" onmouseover="this.style.background='rgba(139,0,0,.25)';this.style.borderColor='rgba(139,0,0,.5)';this.style.color='#fff';this.style.boxShadow='0 0 20px rgba(139,0,0,.2)'" onmouseout="this.style.background='rgba(255,255,255,.04)';this.style.borderColor='rgba(255,255,255,.08)';this.style.color='rgba(255,255,255,.85)';this.style.boxShadow='none'">
+      <span style="font-size:20px">🇸🇦</span> عربي
+    </button>
+    <button onclick="startChat('en')" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:rgba(255,255,255,.85);font-size:15px;font-weight:600;font-family:Outfit,sans-serif;transition:all .25s;letter-spacing:.01em;" onmouseover="this.style.background='rgba(139,0,0,.25)';this.style.borderColor='rgba(139,0,0,.5)';this.style.color='#fff';this.style.boxShadow='0 0 20px rgba(139,0,0,.2)'" onmouseout="this.style.background='rgba(255,255,255,.04)';this.style.borderColor='rgba(255,255,255,.08)';this.style.color='rgba(255,255,255,.85)';this.style.boxShadow='none'">
+      <span style="font-size:20px">🇬🇧</span> English
+    </button>
+  </div>
+</div>
+
+<!-- ══ Chat Header ══ -->
+<header class="relative z-50 flex items-center justify-between px-8 py-4 bg-black/40 backdrop-blur-xl border-b border-white/5">
+  <div class="flex items-center gap-3">
+    <img id="chat-bot-avatar" class="w-10 h-10 rounded-full object-cover border-2 border-[#8B0000] transition-colors duration-300" src="assets/pinq-phone-placeholder.svg" alt="ClariQ">
+    <div>
+      <h2 class="text-sm font-bold tracking-tight">ClariQ AI</h2>
+      <div class="flex items-center gap-1.5"><div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div><span id="chat-status-sub" class="text-[10px] text-slate-400 uppercase tracking-widest">Always Honest</span></div>
+    </div>
+  </div>
+  <button onclick="resetChat()" style="padding:7px 16px;background:rgba(139,0,0,.15);border:1px solid rgba(139,0,0,.3);border-radius:100px;color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:Outfit,sans-serif">🔄 Reset</button>
+</header>
+
+<!-- ══ Model Selector Bar ══ -->
+<div class="bg-black/60 border-b border-white/5 py-2.5 px-8 flex flex-col md:flex-row md:items-center justify-between gap-4 z-40 relative">
+  <div class="flex items-center gap-3">
+    <span class="text-[10px] uppercase tracking-widest text-slate-500 font-bold" data-i18n="dataMode">Active Model</span>
+    <div class="flex bg-white/5 p-0.5 rounded-xl border border-white/10 gap-0.5" id="model-selector">
+      <button onclick="setChatModel('value')" id="btn-model-value" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#8B0000] text-white">💰 Value-Saver</button>
+      <button onclick="setChatModel('perf')" id="btn-model-perf" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">⚡ Performance-Pro</button>
+      <button onclick="setChatModel('lens')" id="btn-model-lens" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">📸 Lens-Master</button>
+    </div>
+  </div>
+  <span id="activeModelDesc" class="text-xs text-slate-400 font-medium md:text-right">Focuses on best value, budget deals, and battery.</span>
+</div>
+
+<!-- ══ Messages ══ -->
+<main class="relative z-10 flex-1 overflow-y-auto px-4 md:px-0 py-6" style="scroll-behavior:smooth">
+  <div id="chat-messages" style="display:flex;flex-direction:column;gap:16px;align-items:center;padding-bottom:140px;min-height:100%"></div>
+</main>
+
+<!-- ══ Input Bar ══ -->
+<div class="fixed bottom-0 left-0 right-0 z-50 p-6 bg-gradient-to-t from-black via-black/95 to-transparent">
+  <div class="max-w-2xl mx-auto space-y-3">
+    <div id="quick-chips" class="flex flex-wrap gap-2"></div>
+    <form id="chatForm" onsubmit="event.preventDefault(); sendMsg();">
+      <div class="relative">
+        <input id="chat-input" type="text" placeholder="..." 
+          class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-6 pr-14 text-sm focus:outline-none focus:border-[#8B0000]/50 transition-all placeholder:text-slate-600">
+        <button id="send-btn" type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#8B0000] rounded-xl flex items-center justify-center hover:bg-[#a30000] transition-colors shadow-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+@keyframes pinq-typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+@keyframes pinq-fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.pinq-msg{animation:pinq-fadein .25s ease}
+</style>
+</div>
+</div>
+
+<!-- ════ PAGE: TOP RECOMMENDATIONS ════ -->
+<div id="page-recommendations" class="page">
+<div class="min-h-[1024px] bg-[#000000] text-[#FFFFFF] font-[&#39;Outfit&#39;] relative overflow-x-hidden"><div class="absolute inset-0 z-0 pointer-events-none"><div class="aurora-bg" data-page="recommendations" style="
+      position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+      background: radial-gradient(ellipse 120% 60% at 15% 40%, #8B000044 0%, transparent 55%),
+                  radial-gradient(ellipse 80% 50% at 85% 20%, #1a000055 0%, transparent 50%),
+                  radial-gradient(ellipse 60% 80% at 50% 80%, #8B000022 0%, transparent 60%),
+                  #000000;
+    ">
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 100% 40% at 30% 60%, #1a000033 0%, transparent 50%);
+        animation: aurora-drift-recommendations 27s ease-in-out infinite alternate;
+      "></div>
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 70% 50% at 70% 30%, #8B00001e 0%, transparent 50%);
+        animation: aurora-drift2-recommendations 40s ease-in-out infinite alternate-reverse;
+      "></div>
+    </div></div><nav class="relative z-10 flex items-center justify-between px-8 py-6 max-w-7xl mx-auto"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-[#8B0000] rounded-full flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" id="logo-mini-icon" class="lucide lucide-bot inline-block"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></div><span class="text-xl font-bold tracking-tighter">ClariQ</span></div><button onclick="navigate('chat')" class="text-sm text-slate-400 hover:text-[#8B0000] transition-colors flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-left" aria-hidden="true" id="back-icon" class="lucide lucide-arrow-left inline-block"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> Back to Chat </button></nav><main class="relative z-10 max-w-7xl mx-auto px-6 py-10"><div class="text-center mb-16"><h1 class="text-4xl md:text-5xl font-bold mb-4 tracking-tight"> The Truth Revealed. </h1><p class="text-slate-400 text-lg max-w-2xl mx-auto"> I've analyzed your needs. These 3 phones are your best match, no strings attached. </p></div><div id="topPhonesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-24"></div></div><section class="bg-[#0a0a0a] rounded-[40px] p-10 border border-white/5"><h2 class="text-2xl font-bold mb-8 flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-grid" aria-hidden="true" id="compare-icon" class="lucide lucide-layout-grid inline-block"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg> Detailed Comparison </h2><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-white/10"><th class="py-4 px-6 text-sm font-bold text-slate-500 uppercase tracking-wider"> Feature </th><th class="py-4 px-6 text-sm font-bold text-white"> S24 Ultra </th><th class="py-4 px-6 text-sm font-bold text-white"> 15 Pro Max </th><th class="py-4 px-6 text-sm font-bold text-white"> Pixel 8 Pro </th></tr></thead><tbody class="text-sm"><tr class="border-b border-white/5 hover:bg-white/5 transition-colors"><td class="py-6 px-6 font-medium text-slate-400"> Battery Life </td><td class="py-6 px-6">2-day moderate use</td><td class="py-6 px-6">All-day champion</td><td class="py-6 px-6">Decent single day</td></tr><tr class="border-b border-white/5 hover:bg-white/5 transition-colors"><td class="py-6 px-6 font-medium text-slate-400">Display</td><td class="py-6 px-6">6.8" Anti-Reflective</td><td class="py-6 px-6">6.7" ProMotion OLED</td><td class="py-6 px-6">6.7" Actua Display</td></tr><tr class="border-b border-white/5 hover:bg-white/5 transition-colors"><td class="py-6 px-6 font-medium text-slate-400"> Primary Camera </td><td class="py-6 px-6">200MP Main Sensor</td><td class="py-6 px-6">48MP Fusion Camera</td><td class="py-6 px-6">50MP Octa PD Wide</td></tr><tr class="hover:bg-white/5 transition-colors"><td class="py-6 px-6 font-medium text-slate-400"> ClariQ's Verdict </td><td class="py-6 px-6"> Great if you love stylus features and zoom. </td><td class="py-6 px-6"> The best overall video and ecosystem pick. </td><td class="py-6 px-6"> Best photo value for thousands less. </td></tr></tbody></table></div></section></main><footer class="py-20 text-center border-t border-white/5 mt-20"><div class="flex items-center justify-center gap-2 mb-6"><div class="w-6 h-6 bg-[#8B0000] rounded-full flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" id="footer-bot-icon" class="lucide lucide-bot inline-block"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></div><span class="text-sm font-bold tracking-widest text-slate-400 uppercase">No Lies. Just Logic.</span></div><p class="text-slate-600 text-xs"> All specifications verified by honest algorithms. Prices may vary by retailer. </p></footer></div>
+</div>
+
+<!-- ════ PAGE: BROWSE PHONES ════ -->
+<div id="page-browse" class="page">
+<div class="min-h-[1024px] bg-[#000000] text-[#FFFFFF] font-[&#39;Outfit&#39;] relative"><div class="absolute inset-0 z-0 pointer-events-none overflow-hidden"><div class="aurora-bg" data-page="browse" style="
+      position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+      background: radial-gradient(ellipse 120% 60% at 15% 40%, #4a000044 0%, transparent 55%),
+                  radial-gradient(ellipse 80% 50% at 85% 20%, #1a000055 0%, transparent 50%),
+                  radial-gradient(ellipse 60% 80% at 50% 80%, #4a000022 0%, transparent 60%),
+                  #000000;
+    ">
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 100% 40% at 30% 60%, #1a000033 0%, transparent 50%);
+        animation: aurora-drift-browse 40s ease-in-out infinite alternate;
+      "></div>
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 70% 50% at 70% 30%, #4a000014 0%, transparent 50%);
+        animation: aurora-drift2-browse 60s ease-in-out infinite alternate-reverse;
+      "></div>
+    </div></div><nav class="relative z-50 flex items-center justify-between px-8 py-6 max-w-7xl mx-auto"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-[#8B0000] rounded-full flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" id="nav-bot-logo" class="lucide lucide-bot w-5 h-5 text-white"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></div><span class="text-xl font-bold tracking-tighter">ClariQ</span></div><div class="hidden md:flex items-center gap-10 text-xs font-medium tracking-widest uppercase text-slate-400"><a href="#" class="hover:text-white transition-colors">How it works</a><a href="#" class="text-white border-b border-[#8B0000] pb-1">All Phones</a><a href="#" class="hover:text-white transition-colors">Saved</a></div><button class="p-2 hover:bg-white/5 rounded-full transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user" aria-hidden="true" id="user-profile-icon" class="lucide lucide-user w-5 h-5 text-slate-400"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button></nav><header class="relative z-10 max-w-7xl mx-auto px-8 pt-6 pb-12"><div class="bg-gradient-to-r from-[#8B0000] to-[#4a0000] rounded-3xl p-8 md:p-12 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 shadow-[0_20px_50px_rgba(139,0,0,0.2)] border border-white/10"><div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div><div class="relative z-10 flex flex-col gap-4 text-center md:text-left"><h1 class="text-3xl md:text-4xl font-bold tracking-tight"> Better: Use the AI Assistant </h1><p class="text-white/80 text-lg max-w-md"> Stop scrolling through specs. Let our honest AI tell you exactly which phone fits your budget and lifestyle. </p><div class="pt-2"><button class="bg-white text-[#8B0000] px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-xl"> Launch Chat Assistant <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" id="btn-sparkles" class="lucide lucide-sparkles w-5 h-5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg></button></div></div></div></header><main class="relative z-10 max-w-7xl mx-auto px-8 pb-32"><div class="flex items-center justify-between mb-8 border-b border-white/5 pb-4"><div class="flex items-center gap-4"><h2 class="text-xl font-bold">Latest Devices</h2><span id="browsePhonesCount" class="text-xs text-slate-500 bg-white/5 px-3 py-1 rounded-full border border-white/5">0 Available</span></div></div><div class="flex flex-col gap-4">    <div class="filters grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="relative w-full md:w-64">
+        <input id="searchInput" type="search" placeholder="Search phones..." class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-4 pr-10 text-sm focus:outline-none focus:border-[#8B0000]/50 transition-all text-white">
+      </div>
+      <select id="brandFilter" class="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm text-white focus:outline-none"><option value="all">All Brands</option></select>
+      <select id="tagFilter" class="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm text-white focus:outline-none"><option value="all">All Tags</option></select>
+      <select id="sortFilter" class="bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm text-white focus:outline-none">
+        <option value="score">Sort by Score</option>
+        <option value="priceAsc">Price: Low to High</option>
+        <option value="priceDesc">Price: High to Low</option>
+      </select>
+    </div>
+    <div id="phonesGrid" class="flex flex-col gap-4"></div>
+    <div class="mt-8 text-center"><button id="loadMoreBtn" class="px-6 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 text-sm font-bold transition-all" style="display:none">Load More</button></div></div></main><footer class="py-12 border-t border-white/5 bg-black/50 text-center relative z-10"><p class="text-slate-500 text-xs"> Showing 4 of 42 honest recommendations. All prices in USD. </p></footer></div>
+</div>
+
+<!-- ════ PAGE: SUPPORT CENTER ════ -->
+<div id="page-support" class="page">
+<div class="min-h-[1024px] bg-[#000000] text-[#FFFFFF] font-[&#39;Outfit&#39;] relative overflow-x-hidden"><div class="absolute inset-0 z-0 pointer-events-none"><div class="aurora-bg" data-page="support" style="
+      position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+      background: radial-gradient(ellipse 120% 60% at 15% 40%, #8B000044 0%, transparent 55%),
+                  radial-gradient(ellipse 80% 50% at 85% 20%, #1a000055 0%, transparent 50%),
+                  radial-gradient(ellipse 60% 80% at 50% 80%, #8B000022 0%, transparent 60%),
+                  #000000;
+    ">
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 100% 40% at 30% 60%, #1a000033 0%, transparent 50%);
+        animation: aurora-drift-support 40s ease-in-out infinite alternate;
+      "></div>
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 70% 50% at 70% 30%, #8B000014 0%, transparent 50%);
+        animation: aurora-drift2-support 60s ease-in-out infinite alternate-reverse;
+      "></div>
+    </div></div><header class="relative z-50 flex items-center justify-between px-8 py-6 max-w-7xl mx-auto"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-[#8B0000] rounded-full flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" id="nav-logo" class="lucide lucide-bot text-white w-5 h-5"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></div><span class="text-xl font-bold tracking-tighter">ClariQ</span></div><nav class="hidden md:flex items-center gap-10 text-xs font-medium uppercase tracking-widest text-slate-400"><a href="#" class="hover:text-white transition-colors">Home</a><a href="#" class="hover:text-white transition-colors">All Phones</a><a href="#" class="text-white border-b border-[#8B0000] pb-1">Support</a></nav><div class="w-10"></div></header><main class="relative z-10 max-w-7xl mx-auto px-6 py-8 md:py-16"><div class="text-center mb-16"><h1 class="text-4xl md:text-5xl font-bold mb-4 tracking-tight"> Got a Question? </h1><p class="text-slate-400 text-lg max-w-xl mx-auto"> Whether it's a glitch in the system or a specific query about a spec, ClariQ is here to help with clear, unbiased answers. </p></div>    <div class="mb-12 bg-[#111111] p-8 rounded-[32px] border border-white/5 shadow-xl">
+      <h2 class="text-2xl font-bold mb-4">RapidAPI Tester</h2>
+      <form id="rapidForm" class="flex flex-col md:flex-row gap-4 mb-6">
+        <input id="rapidIdInput" type="text" placeholder="Enter Custom ID..." class="flex-1 bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm text-white focus:outline-none focus:border-[#8B0000]/50">
+        <button type="submit" class="px-6 py-3 bg-[#8B0000] text-white font-bold rounded-xl hover:bg-[#a30000]">Fetch Details</button>
+      </form>
+      <pre id="rapidResult" class="text-xs text-slate-400 bg-black/50 p-4 rounded-xl overflow-x-auto min-h-[100px]"></pre>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start"><div class="bg-[#0a0a0a] rounded-[32px] border border-white/5 overflow-hidden flex flex-col h-[600px] shadow-2xl"><div class="bg-white/5 px-6 py-4 flex items-center justify-between border-b border-white/5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full border-2 border-[#8B0000] overflow-hidden"><img id="bot-support-avatar" src="assets/clariq-logo.jpg" class="w-full h-full object-cover" alt="ClariQ logo"></div><div><p class="text-sm font-bold">Honest Bot</p><p class="text-[10px] text-green-500 uppercase tracking-widest font-bold"> Online &amp; Truthful </p></div></div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" aria-hidden="true" id="chat-more-icon" class="lucide lucide-settings text-slate-500"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></div><div id="support-chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4"><div class="flex justify-start"><div class="bg-white/5 border border-white/10 p-4 rounded-2xl rounded-tl-none max-w-[80%] text-sm leading-relaxed text-slate-300"> Hello! I'm ClariQ's automated assistant. I can answer quick questions about our comparison logic or general phone issues. How can I help today? </div></div><div class="flex justify-end"><div class="bg-[#8B0000] p-4 rounded-2xl rounded-tr-none max-w-[80%] text-sm leading-relaxed text-white font-medium"> How accurate is your battery test data for the iPhone 15? </div></div><div class="flex justify-start"><div class="bg-white/5 border border-white/10 p-4 rounded-2xl rounded-tl-none max-w-[80%] text-sm leading-relaxed text-slate-300"> My tests are aggregated from over 50 real-world reviewers and our own simulated stress tests. I don't use manufacturer claims—those are usually too optimistic. </div></div></div><div class="p-4 bg-black border-t border-white/5"><div class="relative"><input id="support-chat-input" type="text" placeholder="Type a message..." class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-4 pr-12 text-sm focus:outline-none focus:border-[#8B0000]/50 transition-all" onkeydown="if(event.key==='Enter')sendSupportMsg()"><button onclick="sendSupportMsg()" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#8B0000] rounded-lg flex items-center justify-center hover:bg-[#a30000] transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" id="chat-send-icon" class="lucide lucide-send text-white w-4 h-4"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg></button></div></div></div><div class="space-y-8"><div class="bg-[#111111] p-8 md:p-10 rounded-[32px] border border-white/5 shadow-xl relative"><div class="mb-8"><h2 class="text-2xl font-bold mb-2">Send a detailed request</h2><p class="text-sm text-slate-500"> Need a human expert? Our team will get back to you within 24 hours. </p></div><form id="supportContactForm" onsubmit="event.preventDefault(); handleSupportContactSubmit();" class="space-y-5"><div class="grid grid-cols-2 gap-4"><div class="space-y-2"><label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold ml-1">Full Name</label><input type="text" placeholder="John Doe" required class="w-full bg-white/5 border border-white/10 rounded-xl py-4 px-5 text-sm focus:outline-none focus:border-[#8B0000] focus:ring-1 focus:ring-[#8B0000] transition-all"></div><div class="space-y-2"><label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold ml-1">Email Address</label><input type="email" placeholder="john@example.com" required class="w-full bg-white/5 border border-white/10 rounded-xl py-4 px-5 text-sm focus:outline-none focus:border-[#8B0000] focus:ring-1 focus:ring-[#8B0000] transition-all"></div></div><div class="space-y-2"><label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold ml-1">Current Device (Optional)</label><input type="text" placeholder="e.g. iPhone 12 Pro" class="w-full bg-white/5 border border-white/10 rounded-xl py-4 px-5 text-sm focus:outline-none focus:border-[#8B0000] focus:ring-1 focus:ring-[#8B0000] transition-all"></div><div class="space-y-2"><label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold ml-1">Your Message</label><textarea placeholder="How can we help you choose better?" required rows="4" class="w-full bg-white/5 border border-white/10 rounded-xl py-4 px-5 text-sm focus:outline-none focus:border-[#8B0000] focus:ring-1 focus:ring-[#8B0000] transition-all resize-none"></textarea></div><button type="submit" class="w-full py-5 bg-[#8B0000] hover:bg-[#a30000] text-white font-bold rounded-2xl shadow-[0_4px_20px_rgba(139,0,0,0.3)] transition-all active:scale-95 flex items-center justify-center gap-3"> Submit Request <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send-horizontal" aria-hidden="true" id="form-submit-icon" class="lucide lucide-send-horizontal w-5 h-5"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"></path><path d="M6 12h16"></path></svg></button></form></div><div class="grid grid-cols-2 gap-4"><div onclick="document.getElementById('faqList')?.scrollIntoView({behavior: 'smooth'})" class="cursor-pointer bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-open" aria-hidden="true" id="faq-icon" class="lucide lucide-book-open text-[#8B0000] w-6 h-6 mb-3"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><h4 class="text-sm font-bold mb-1">Read the FAQ</h4><p class="text-xs text-slate-500"> Common questions about our algorithms. </p></div><div onclick="window.location.href='mailto:support@pinq.ai'" class="cursor-pointer bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mail" aria-hidden="true" id="email-icon" class="lucide lucide-mail text-[#8B0000] w-6 h-6 mb-3"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg><h4 class="text-sm font-bold mb-1">Email Us</h4><p class="text-xs text-slate-500"><a href="mailto:support@pinq.ai" class="__cf_email__">support@pinq.ai</a></p></div></div></div></div></main><footer class="py-12 border-t border-white/5 bg-black/50 text-center relative z-10"><p class="text-slate-600 text-[10px] uppercase tracking-[0.2em]"> Honest Help • No Strings Attached </p></footer></div></div>
+
+<!-- ════ PAGE: USER DASHBOARD ════ -->
+<div id="page-dashboard" class="page">
+<div class="min-h-[1024px] bg-[#000000] text-[#FFFFFF] font-[&#39;Outfit&#39;] relative overflow-x-hidden"><div class="absolute inset-0 z-0 pointer-events-none"><div class="aurora-bg" data-page="dashboard" style="
+      position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+      background: radial-gradient(ellipse 120% 60% at 15% 40%, #8B000044 0%, transparent 55%),
+                  radial-gradient(ellipse 80% 50% at 85% 20%, #1a000055 0%, transparent 50%),
+                  radial-gradient(ellipse 60% 80% at 50% 80%, #8B000022 0%, transparent 60%),
+                  #000000;
+    ">
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 100% 40% at 30% 60%, #1a000033 0%, transparent 50%);
+        animation: aurora-drift-dashboard 40s ease-in-out infinite alternate;
+      "></div>
+      <div style="
+        position:absolute;inset:0;
+        background: radial-gradient(ellipse 70% 50% at 70% 30%, #8B000019 0%, transparent 50%);
+        animation: aurora-drift2-dashboard 60s ease-in-out infinite alternate-reverse;
+      "></div>
+    </div></div><header class="relative z-50 flex items-center justify-between px-8 py-6 max-w-7xl mx-auto border-b border-white/5"><div class="flex items-center gap-2"><div class="w-8 h-8 bg-[#8B0000] rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(139,0,0,0.5)]"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" id="nav-logo" class="lucide lucide-bot text-white w-5 h-5"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></div><span class="text-xl font-bold tracking-tighter">ClariQ</span></div><nav class="hidden md:flex items-center gap-10 text-xs font-medium uppercase tracking-widest text-slate-400"><a href="#" class="hover:text-white transition-colors">Home</a><a href="#" class="hover:text-white transition-colors">Chat AI</a><a href="#" class="hover:text-white transition-colors">Browse</a><a href="#" class="text-[#8B0000] font-bold border-b-2 border-[#8B0000] pb-1">Dashboard</a></nav><button class="flex items-center gap-3 bg-white/5 px-4 py-2 rounded-full border border-white/10 hover:bg-white/10 transition-all"><div id="pinq-nav-avatar" style="display:none;width:24px;height:24px;border-radius:999px;background:#8B0000;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;border:1px solid #8B0000;">AC</div><img id="user-avatar-small" src="assets/pinq-user-avatar.svg" class="w-6 h-6 rounded-full object-cover border border-[#8B0000]" alt="User profile"><span id="pinq-nav-name" class="text-xs font-semibold">Alex Carter</span></button></header><main class="relative z-10 max-w-7xl mx-auto px-6 py-12"><section class="mb-16 flex flex-col md:flex-row items-center gap-8 bg-[#0a0a0a] p-10 rounded-[40px] border border-white/5 shadow-2xl"><div class="relative"><div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-[#8B0000] p-1 shadow-[0_0_30px_rgba(139,0,0,0.3)]"><img id="user-avatar-main" src="assets/pinq-user-avatar.svg" class="w-full h-full rounded-full object-cover" alt="Studio portrait of a tech-savvy stylish male with modern glasses, high resolution cinematic lighting, professional photography, dark background with subtle red accent light, 4k detail."></div><div class="absolute bottom-2 right-2 bg-green-500 w-6 h-6 rounded-full border-4 border-[#0a0a0a]"></div></div><div class="text-center md:text-left"><h1 class="text-4xl font-bold mb-2">Welcome back, Alex.</h1><p class="text-slate-400 mb-6"> Member since January 2024 • 12 Honest Recommendations Received </p><div class="flex flex-wrap justify-center md:justify-start gap-4"><div class="bg-white/5 border border-white/10 px-6 py-3 rounded-2xl"><p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1"> Truth Score </p><p class="text-2xl font-bold text-[#8B0000]">98%</p></div><div class="bg-white/5 border border-white/10 px-6 py-3 rounded-2xl"><p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1"> Saved Devices </p><p id="dashboardSavedCount" class="text-2xl font-bold text-white">00</p></div></div></div></section><div class="grid grid-cols-1 lg:grid-cols-3 gap-12"><div class="lg:col-span-2 space-y-12"><section><div class="flex items-center justify-between mb-8"><h2 class="text-2xl font-bold flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="history" aria-hidden="true" id="history-icon" class="lucide lucide-history text-[#8B0000] w-6 h-6"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg> Previous Recommendations </h2><button class="text-xs text-slate-500 hover:text-white transition-colors"> View All </button></div><div class="space-y-4"><div class="bg-[#111111] p-6 rounded-3xl border border-white/5 hover:border-[#8B0000]/30 transition-all flex items-center justify-between group"><div class="flex items-center gap-6"><div class="w-16 h-16 bg-black rounded-2xl flex items-center justify-center p-2 border border-white/10"><img id="phone-thumb-1" src="assets/pinq-phone-placeholder.svg" class="w-full h-full object-contain" alt="Close up product shot of iPhone 15 Pro Max Titanium Black, high resolution cinematic lighting, isolated on black background with red glow, 4k hardware render."></div><div><h3 class="font-bold">Best for Gaming (April 2024)</h3><p class="text-sm text-slate-500"> Winner: iPhone 15 Pro Max </p></div></div><i id="chevron-right-1" class="text-slate-700 group-hover:text-[#8B0000] w-5 h-5"></i></div><div class="bg-[#111111] p-6 rounded-3xl border border-white/5 hover:border-[#8B0000]/30 transition-all flex items-center justify-between group"><div class="flex items-center gap-6"><div class="w-16 h-16 bg-black rounded-2xl flex items-center justify-center p-2 border border-white/10"><img id="phone-thumb-2" src="assets/pinq-phone-placeholder.svg" class="w-full h-full object-contain" alt="Phone thumbnail"></div><div><h3 class="font-bold">Budget Photography (Feb 2024)</h3><p class="text-sm text-slate-500">Winner: Pixel 8 Pro</p></div></div><i id="chevron-right-2" class="text-slate-700 group-hover:text-[#8B0000] w-5 h-5"></i></div></div></section><section><div class="flex items-center justify-between mb-8"><h2 class="text-2xl font-bold flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bookmark" aria-hidden="true" id="saved-icon" class="lucide lucide-bookmark text-[#8B0000] w-6 h-6"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"></path></svg> Saved Devices </h2><button class="text-xs text-slate-500 hover:text-white transition-colors" onclick="navigate('browse')"> Manage List </button></div><div id="dashboardSavedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div></section></div><aside class="space-y-8"><section class="bg-[#0a0a0a] border border-white/5 p-8 rounded-[32px] shadow-xl"><h2 class="text-xl font-bold mb-8 flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="message-square" aria-hidden="true" id="review-icon" class="lucide lucide-message-square text-[#8B0000] w-6 h-6"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg> My Reviews </h2><div class="space-y-6"><div class="border-l-2 border-[#8B0000] pl-4"><p class="text-sm italic text-slate-300 mb-2"> "Actually honest about the battery issues on the Pixel. Refreshing change from mainstream tech blogs." </p><div class="flex items-center justify-between"><span class="text-[10px] uppercase text-slate-500 font-bold">Pixel 8 Pro Review</span><div class="flex text-[#8B0000]"><i id="star-1" class="w-3 h-3"></i><i id="star-2" class="w-3 h-3"></i><i id="star-3" class="w-3 h-3"></i><i id="star-4" class="w-3 h-3"></i><i id="star-5" class="w-3 h-3"></i></div></div></div><div class="border-l-2 border-slate-700 pl-4"><p class="text-sm italic text-slate-300 mb-2"> "Saved me $400 by showing me I didn't actually need the Pro model for my gaming habits." </p><div class="flex items-center justify-between"><span class="text-[10px] uppercase text-slate-500 font-bold">Service Review</span><div class="flex text-[#8B0000]"><i id="star-6" class="w-3 h-3"></i><i id="star-7" class="w-3 h-3"></i><i id="star-8" class="w-3 h-3"></i><i id="star-9" class="w-3 h-3"></i><i id="star-10" class="w-3 h-3"></i></div></div></div><button class="w-full py-4 bg-white/5 border border-white/10 rounded-2xl text-xs font-bold uppercase tracking-widest hover:text-[#8B0000] transition-colors mt-4"> Write a New Review </button></div></section><section class="bg-gradient-to-br from-[#8B0000]/20 to-black border border-[#8B0000]/30 p-8 rounded-[32px] text-center"><h3 class="font-bold mb-4">ClariQ Honest Insight</h3><p class="text-sm text-slate-400 leading-relaxed mb-6"> You've saved over $1,200 in 'hype-taxes' this year by following unbiased AI advice. Keep keeping it real. </p><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" id="secret-icon" class="lucide lucide-shield-check w-12 h-12 text-[#8B0000] mx-auto opacity-50"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></section></aside></div></main><footer class="py-12 border-t border-white/5 bg-black/50 text-center relative z-10"><p class="text-slate-600 text-[10px] uppercase tracking-[0.2em]"> Honest History • ClariQ Dashboard v2.4 </p></footer></div>
+</div>
+
+
+<script>
+const PAGE_LABELS = {
+  home: 'Home', chat: 'AI Chat', recommendations: 'Top Recommendations',
+  browse: 'Browse Phones', support: 'Support Center', dashboard: 'User Dashboard'
+};
+const JOURNEY = ['home','chat','recommendations','browse','support','dashboard'];
+
+let current = null;
+const visited = new Set();
+
+function navigate(id) {
+  if (!document.getElementById('page-' + id)) return;
+
+  // swap pages
+  if (current) document.getElementById('page-' + current).classList.remove('active');
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+  current = id;
+  visited.add(id);
+
+  // nav highlight
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+  const nl = document.getElementById('nav-' + id);
+  if (nl) nl.classList.add('active');
+
+  // breadcrumb
+  document.getElementById('bc-page').textContent = PAGE_LABELS[id] || id;
+
+  // journey widget
+  JOURNEY.forEach(jid => {
+    const el = document.getElementById('jp-' + jid);
+    if (!el) return;
+    el.classList.remove('done','current');
+    if (jid === id) el.classList.add('current');
+    else if (visited.has(jid)) el.classList.add('done');
+  });
+
+  // re-init lucide
+  if (window.lucide) lucide.createIcons();
+
+  history.pushState({page: id}, '', '#' + id);
+}
+
+// ── CTA button routing ──
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button, [role=button]');
+  if (!btn) return;
+  const txt = btn.textContent.trim().toLowerCase();
+  if (txt.includes('start your journey') || txt.includes('launch chat') || txt.includes('chat assistant'))
+    return navigate('chat');
+  if (txt.includes('show my') && txt.includes('option'))
+    return navigate('recommendations');
+  if (txt.includes('back to chat'))
+    return navigate('chat');
+  if (txt.includes('buy now'))
+    return navigate('dashboard');
+});
+
+// ── Internal anchor routing (brono.ai links + relative) ──
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (href.startsWith('mailto') || href.startsWith('tel')) return;
+
+  // any link pointing to brono.ai or bare #
+  if (href.includes('brono.ai') || href === '#' || href.startsWith('#')) {
+    e.preventDefault();
+    const txt = a.textContent.trim().toLowerCase();
+    if (txt === 'home' || txt.includes('how it works') || txt.includes('blog')) return navigate('home');
+    if (txt.includes('chat') || txt.includes('ai')) return navigate('chat');
+    if (txt.includes('all phones') || txt.includes('browse')) return navigate('browse');
+    if (txt.includes('saved')) return navigate('dashboard');
+    if (txt.includes('support')) return navigate('support');
+    if (txt.includes('dashboard')) return navigate('dashboard');
+    if (txt.includes('recommend')) return navigate('recommendations');
+    // fallback: stay
+    return;
+  }
+});
+
+// ── Back/forward ──
+window.addEventListener('popstate', e => {
+  if (e.state?.page) navigate(e.state.page);
+});
+
+// ── Boot ──
+const initPage = (location.hash.replace('#','') in PAGE_LABELS)
+  ? location.hash.replace('#','') : 'home';
+navigate(initPage);
+</script>
+
+<!-- ═══════════════════════════
+     Supabase Auth (Login Modal)
+     ═══════════════════════════ -->
+<div id="login-modal" style="position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.92);backdrop-filter:blur(20px);padding:22px;">
+  <div style="width:100%;max-width:480px;border-radius:28px;background:linear-gradient(145deg,#140000 0%,#0e0e0e 50%,#0a0a0a 100%);border:1px solid rgba(139,0,0,.3);box-shadow:0 0 80px rgba(139,0,0,.15),0 30px 80px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden;animation:modal-in .3s cubic-bezier(.22,1,.36,1);">
+
+    <!-- Header -->
+    <div style="padding:22px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(139,0,0,.05);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:38px;height:38px;border-radius:12px;background:#8B0000;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(139,0,0,.5);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/>
+            <path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,100,100,.6);font-weight:800;">Account</div>
+          <div id="modal-title" style="font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff;">Log in</div>
+        </div>
+      </div>
+      <button onclick="closeLoginModal()" aria-label="Close" style="width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:rgba(255,255,255,.5);font-size:18px;line-height:1;transition:all .2s;" onmouseover="this.style.background='rgba(139,0,0,.2)';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,.04)';this.style.color='rgba(255,255,255,.5)'">×</button>
+    </div>
+
+    <div style="padding:22px 24px 26px;">
+      <div id="auth-error" style="display:none;margin-bottom:12px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,60,60,.3);background:rgba(255,26,26,.08);color:rgba(255,150,150,.9);font-size:12px;letter-spacing:.01em;"></div>
+      <div id="auth-success" style="display:none;margin-bottom:12px;padding:11px 14px;border-radius:14px;border:1px solid rgba(34,197,94,.3);background:rgba(34,197,94,.08);color:rgba(100,220,130,.9);font-size:12px;letter-spacing:.01em;"></div>
+
+      <!-- Google Button -->
+      <button onclick="signInWithGoogle()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(255,255,255,.85);font-weight:700;transition:all .25s;font-family:Outfit,sans-serif;font-size:14px;letter-spacing:.01em;" onmouseover="this.style.background='rgba(255,255,255,.09)';this.style.borderColor='rgba(255,255,255,.2)';this.style.color='#fff';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='rgba(255,255,255,.04)';this.style.borderColor='rgba(255,255,255,.1)';this.style.color='rgba(255,255,255,.85)';this.style.transform='none'">
+        <span style="width:18px;height:18px;display:inline-block">
+          <svg viewBox="0 0 48 48" width="18" height="18" xmlns="http://www.w3.org/2000/svg"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.658 32.657 29.193 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.651-.389-3.917Z"/><path fill="#FF3D00" d="M6.306 14.691 12.88 19.51C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4c-7.682 0-14.363 4.327-17.694 10.691Z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.197l-6.19-5.238C29.212 35.091 26.715 36 24 36c-5.171 0-9.625-3.315-11.283-7.946l-6.522 5.025C9.488 39.556 16.227 44 24 44Z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.08 12.08 0 0 1-4.087 5.565l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.651-.389-3.917Z"/></svg>
+        </span>
+        Sign in with Google
+      </button>
+
+      <div style="display:flex;align-items:center;gap:12px;margin:18px 0;">
+        <div style="height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08))"></div>
+        <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.25);font-weight:800;">or</div>
+        <div style="height:1px;flex:1;background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)"></div>
+      </div>
+
+      <div style="display:grid;gap:12px;">
+        <div id="auth-fullname-wrap" style="display:none;gap:8px;flex-direction:column;">
+          <label style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,120,120,.5);font-weight:800;">Full Name</label>
+          <input id="auth-fullname" type="text" autocomplete="name" placeholder="e.g. Alex Carter"
+            style="width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:rgba(255,255,255,.9);outline:none;font-size:13px;font-family:Outfit,sans-serif;transition:border-color .2s,background .2s;letter-spacing:.01em;"
+            onfocus="this.style.borderColor='rgba(139,0,0,.6)';this.style.background='rgba(139,0,0,.05)'"
+            onblur="this.style.borderColor='rgba(255,255,255,.08)';this.style.background='rgba(255,255,255,.03)'" />
+        </div>
+        <div style="display:grid;gap:8px;">
+          <label style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,120,120,.5);font-weight:800;">Email</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"
+            style="width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:rgba(255,255,255,.9);outline:none;font-size:13px;font-family:Outfit,sans-serif;transition:border-color .2s,background .2s;letter-spacing:.01em;"
+            onfocus="this.style.borderColor='rgba(139,0,0,.6)';this.style.background='rgba(139,0,0,.05)'"
+            onblur="this.style.borderColor='rgba(255,255,255,.08)';this.style.background='rgba(255,255,255,.03)'" />
+        </div>
+        <div style="display:grid;gap:8px;">
+          <label style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,120,120,.5);font-weight:800;">Password</label>
+          <input id="auth-password" type="password" autocomplete="current-password" placeholder="••••••••"
+            style="width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:rgba(255,255,255,.9);outline:none;font-size:13px;font-family:Outfit,sans-serif;transition:border-color .2s,background .2s;letter-spacing:.05em;"
+            onfocus="this.style.borderColor='rgba(139,0,0,.6)';this.style.background='rgba(139,0,0,.05)'"
+            onblur="this.style.borderColor='rgba(255,255,255,.08)';this.style.background='rgba(255,255,255,.03)'" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button id="auth-primary-btn" onclick="submitAuth()" style="flex:1;padding:15px;border-radius:16px;border:none;background:linear-gradient(135deg,#8B0000,#a80000);color:#fff;font-weight:800;font-family:Outfit,sans-serif;font-size:14px;letter-spacing:.02em;box-shadow:0 4px 20px rgba(139,0,0,.4);transition:all .25s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 30px rgba(139,0,0,.6)'" onmouseout="this.style.transform='none';this.style.boxShadow='0 4px 20px rgba(139,0,0,.4)'">Log in</button>
+        <button id="auth-secondary-btn" onclick="toggleAuthMode()" style="flex:1;padding:15px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(255,255,255,.7);font-weight:700;font-family:Outfit,sans-serif;font-size:14px;transition:all .25s;" onmouseover="this.style.background='rgba(255,255,255,.09)';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,.04)';this.style.color='rgba(255,255,255,.7)'">Create account</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Offline demo auth: no Supabase, no external backend, no API keys.
+  let _authMode = "login";
+  let _lastUser = JSON.parse(localStorage.getItem('pinq_demo_user') || 'null');
+
+  function _authSetMsg(kind, msg) {
+    const err = document.getElementById("auth-error");
+    const ok = document.getElementById("auth-success");
+    if (kind === "error") { if (ok) ok.style.display = "none"; if (err) { err.textContent = msg; err.style.display = "block"; } }
+    else if (kind === "success") { if (err) err.style.display = "none"; if (ok) { ok.textContent = msg; ok.style.display = "block"; } }
+    else { if (err) err.style.display = "none"; if (ok) ok.style.display = "none"; }
+  }
+  function openLoginModal() { _authSetMsg(null); setAuthMode("login"); const m = document.getElementById("login-modal"); if (m) m.style.display = "flex"; setTimeout(() => document.getElementById("auth-email")?.focus(), 50); }
+  function closeLoginModal() { const m = document.getElementById("login-modal"); if (m) m.style.display = "none"; }
+  function setAuthMode(mode) { _authMode = mode === "signup" ? "signup" : "login"; _authSetMsg(null); const fullNameWrap = document.getElementById("auth-fullname-wrap"); const primaryBtn = document.getElementById("auth-primary-btn"); const secondaryBtn = document.getElementById("auth-secondary-btn"); if (fullNameWrap) fullNameWrap.style.display = _authMode === "signup" ? "grid" : "none"; if (primaryBtn) primaryBtn.textContent = _authMode === "signup" ? "Create demo account" : "Demo log in"; if (secondaryBtn) secondaryBtn.textContent = _authMode === "signup" ? "Back to login" : "Create demo account"; }
+  function toggleAuthMode() { setAuthMode(_authMode === "signup" ? "login" : "signup"); }
+  function submitAuth() { return _authMode === "signup" ? emailSignUp() : emailSignIn(); }
+  async function signInWithGoogle() { _authSetMsg("success", "Google login is simulated in this offline MVP."); _setAuthUI({ email: 'demo@pinq.local', user_metadata: { full_name: 'Demo User' } }); setTimeout(closeLoginModal, 900); }
+  async function emailSignIn() { const email = (document.getElementById("auth-email")?.value || "demo@pinq.local").trim(); if (!email.includes('@')) return _authSetMsg("error", "Enter a valid demo email."); const user = { email, user_metadata: { full_name: email.split('@')[0] } }; localStorage.setItem('pinq_demo_user', JSON.stringify(user)); _authSetMsg("success", "Demo login successful — no backend used."); _setAuthUI(user); setTimeout(closeLoginModal, 900); }
+  async function emailSignUp() { const email = (document.getElementById("auth-email")?.value || "demo@pinq.local").trim(); const fullName = (document.getElementById("auth-fullname")?.value || "Demo User").trim(); if (!email.includes('@')) return _authSetMsg("error", "Enter a valid demo email."); const user = { email, user_metadata: { full_name: fullName || email.split('@')[0] } }; localStorage.setItem('pinq_demo_user', JSON.stringify(user)); _authSetMsg("success", "Demo account created locally."); _setAuthUI(user); setTimeout(closeLoginModal, 900); }
+  async function logout() { localStorage.removeItem('pinq_demo_user'); _setAuthUI(null); }
+  function _findLoginBtn() { const btns = Array.from(document.querySelectorAll("button")); return btns.find((b) => (b.textContent || "").trim().toLowerCase() === "login") || null; }
+  function _setAuthUI(user) { const loginBtn = document.getElementById("auth-login-btn") || _findLoginBtn(); if (loginBtn) { loginBtn.textContent = user?.email ? user.email : "Login"; loginBtn.onclick = openLoginModal; } _lastUser = user || null; _updateWelcomeBadge(_lastUser); _updateNavAvatar(_lastUser); }
+  function _getDisplayName(user) { const meta = user?.user_metadata || {}; return (meta.full_name || meta.name || user?.email?.split('@')[0] || "Friend"); }
+  function _getInitials(name) { const parts = (name || '').trim().split(/\s+/); return ((parts[0]?.[0] || 'P') + (parts.length > 1 ? parts.at(-1)[0] : '')).toUpperCase(); }
+  function _updateNavAvatar(user) { const avatar = document.getElementById("pinq-nav-avatar"); const nameEl = document.getElementById("pinq-nav-name"); const img = document.getElementById("user-avatar-small"); if (!avatar && !img && !nameEl) return; if (!user) { if (avatar) avatar.style.display = "none"; if (img) img.style.display = ""; return; } const displayName = _getDisplayName(user); if (avatar) { avatar.textContent = _getInitials(displayName); avatar.style.display = "flex"; } if (img) img.style.display = "none"; if (nameEl) nameEl.textContent = displayName; }
+  function _updateWelcomeBadge(user) { const badge = document.getElementById("pinq-welcome-badge"); const t = document.getElementById("pinq-welcome-text"); if (!badge || !t) return; const onHome = typeof current === "string" ? current === "home" : true; if (!user || !onHome) { badge.style.display = "none"; return; } t.textContent = `Hello Mr/Ms. ${_getDisplayName(user)} in ClariQ World 🌍`; badge.style.display = "block"; }
+  if (!window._pinqNavigateWrapped && typeof window.navigate === "function") { window._pinqNavigateWrapped = true; const _origNavigate = window.navigate; window.navigate = function(id) { const r = _origNavigate(id); _updateWelcomeBadge(_lastUser); _updateNavAvatar(_lastUser); return r; }; }
+  document.addEventListener("click", (e) => { const m = document.getElementById("login-modal"); if (m && m.style.display !== "none" && e.target === m) closeLoginModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLoginModal(); });
+  window.addEventListener("DOMContentLoaded", () => { const loginBtn = _findLoginBtn(); if (loginBtn) loginBtn.addEventListener("click", (e) => { e.preventDefault(); openLoginModal(); }); _setAuthUI(_lastUser); });
+</script>
+
+<!-- Personalized welcome badge (Home only, logged-in only) -->
+<div id="pinq-welcome-badge" style="position:fixed;left:18px;bottom:18px;z-index:99999;display:none;max-width:min(420px,calc(100vw - 36px));">
+  <div style="background:rgba(10,10,10,.92);border:1px solid rgba(255,255,255,.08);border-left:4px solid #8B0000;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.55);backdrop-filter:blur(16px);">
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <div style="width:10px;height:10px;border-radius:999px;background:#8B0000;box-shadow:0 0 14px rgba(139,0,0,.5);margin-top:5px;flex:0 0 auto;"></div>
+      <div style="color:#fff;font-weight:800;font-size:13px;line-height:1.35;" id="pinq-welcome-text">Hello Mr/Ms. in ClariQ World 🌍</div>
+    </div>
+  </div>
+</div>
+<!-- Voiceflow widget removed for offline MVP. -->
+<!-- ════ ANIMATIONS JS ════ -->
+<script>
+// ══════════════════════════════════════
+// CUSTOM CURSOR — يشتغل على كل الصفحات
+// ══════════════════════════════════════
+(function() {
+  const cursor = document.getElementById('pinq-cursor');
+  if (!cursor) return;
+  const dot = cursor.querySelector('.cursor-dot');
+  const ring = cursor.querySelector('.cursor-ring');
+  let mx = -100, my = -100, rx = -100, ry = -100;
+
+  // تتبع الماوس دايماً
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px';
+    dot.style.top = my + 'px';
+  });
+
+  // Ring يتبع بـ smooth delay
+  (function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  })();
+
+  // Event delegation على document — مش بيتأثر بأي تغيير في الصفحة
+  const HOVER_TAGS = new Set(['BUTTON','A','INPUT','TEXTAREA','SELECT','LABEL']);
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest('button, a, input, textarea, select, label, [onclick]');
+    if (el) {
+      dot.style.transform = 'translate(-50%,-50%) scale(2)';
+      ring.style.transform = 'translate(-50%,-50%) scale(1.5)';
+      ring.style.opacity = '0.3';
+      ring.style.borderColor = 'rgba(255,26,26,0.8)';
+    }
+  });
+  document.addEventListener('mouseout', e => {
+    const el = e.target.closest('button, a, input, textarea, select, label, [onclick]');
+    if (el) {
+      dot.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.opacity = '1';
+      ring.style.borderColor = 'rgba(255,26,26,0.5)';
+    }
+  });
+})();
+
+// ══════════════════════════════════════
+// SCROLL PROGRESS BAR
+// ══════════════════════════════════════
+window.addEventListener('scroll', () => {
+  const el = document.getElementById('scroll-progress');
+  if (!el) return;
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  el.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+});
+
+// ══════════════════════════════════════
+// SCROLL REVEAL — على كل الصفحات
+// ══════════════════════════════════════
+let _revealObserver = null;
+function initReveal() {
+  if (_revealObserver) _revealObserver.disconnect();
+  _revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        _revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+    _revealObserver.observe(el);
+  });
+}
+
+// ══════════════════════════════════════
+// APPLY ANIMATIONS PER PAGE
+// ══════════════════════════════════════
+function applyPageAnimations(pageId) {
+
+  // ── HOME ──
+  if (pageId === 'home') {
+    // Feature cards
+    document.querySelectorAll('#page-home .backdrop-blur-md').forEach((card, i) => {
+      card.classList.add('feature-card', 'reveal');
+      card.style.transitionDelay = (i * 0.15) + 's';
+    });
+    // Particles
+    const homeContainer = document.querySelector('#page-home');
+    if (homeContainer && !homeContainer._particles) {
+      homeContainer._particles = true;
+      const colors = ['rgba(139,0,0,0.5)','rgba(255,26,26,0.3)','rgba(200,0,0,0.4)'];
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 4 + 2;
+        p.style.cssText = `width:${size}px;height:${size}px;background:${colors[i%3]};left:${Math.random()*100}%;animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*6}s;box-shadow:0 0 ${size*3}px ${colors[0]};`;
+        homeContainer.style.position = 'relative';
+        homeContainer.appendChild(p);
+      }
+    }
+    // Hero title glitch
+    const title = document.querySelector('#page-home h1');
+    if (title && !title._glitch) {
+      title._glitch = true;
+      title.classList.add('glitch');
+      title.setAttribute('data-text', title.textContent);
+    }
+    // Hero button pulse
+    document.querySelectorAll('#page-home button').forEach(btn => {
+      if ((btn.textContent.includes('journey') || btn.textContent.includes('Journey')) && !btn._pulse) {
+        btn._pulse = true;
+        btn.classList.add('hero-btn');
+      }
+    });
+  }
+
+  // ── AI CHAT ──
+  if (pageId === 'chat') {
+    document.querySelectorAll('#page-chat h1, #page-chat h2, #page-chat p').forEach((el, i) => {
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i * 0.08) + 's';
+    });
+    document.querySelectorAll('#page-chat button').forEach((btn, i) => {
+      btn.classList.add('reveal');
+      btn.style.transitionDelay = (i * 0.1) + 's';
+    });
+  }
+
+  // ── RECOMMENDATIONS ──
+  if (pageId === 'recommendations') {
+    document.querySelectorAll('#page-recommendations .rounded-\\[32px\\], #page-recommendations .rounded-3xl').forEach((card, i) => {
+      card.classList.add('feature-card', 'reveal');
+      card.style.transitionDelay = (i * 0.12) + 's';
+    });
+    document.querySelectorAll('#page-recommendations h1, #page-recommendations h2').forEach((el, i) => {
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i * 0.1) + 's';
+    });
+    const rContainer = document.querySelector('#page-recommendations');
+    if (rContainer && !rContainer._particles) {
+      rContainer._particles = true;
+      const colors = ['rgba(139,0,0,0.3)','rgba(255,26,26,0.2)'];
+      for (let i = 0; i < 8; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 3 + 1;
+        p.style.cssText = `width:${size}px;height:${size}px;background:${colors[i%2]};left:${Math.random()*100}%;animation-duration:${Math.random()*10+8}s;animation-delay:${Math.random()*8}s;`;
+        rContainer.style.position = 'relative';
+        rContainer.appendChild(p);
+      }
+    }
+  }
+
+  // ── BROWSE ──
+  if (pageId === 'browse') {
+    document.querySelectorAll('#page-browse .rounded-2xl, #page-browse .rounded-3xl').forEach((card, i) => {
+      card.classList.add('reveal');
+      card.style.transitionDelay = (i * 0.08) + 's';
+    });
+    document.querySelectorAll('#page-browse h1, #page-browse h2, #page-browse header').forEach((el, i) => {
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i * 0.1) + 's';
+    });
+  }
+
+  // ── SUPPORT ──
+  if (pageId === 'support') {
+    document.querySelectorAll('#page-support .rounded-\\[32px\\], #page-support .rounded-2xl, #page-support .rounded-3xl').forEach((card, i) => {
+      card.classList.add('feature-card', 'reveal');
+      card.style.transitionDelay = (i * 0.1) + 's';
+    });
+    document.querySelectorAll('#page-support h1, #page-support h2').forEach((el, i) => {
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i * 0.08) + 's';
+    });
+  }
+
+  // ── DASHBOARD ──
+  if (pageId === 'dashboard') {
+    document.querySelectorAll('#page-dashboard section, #page-dashboard .rounded-3xl, #page-dashboard .rounded-\\[32px\\], #page-dashboard .rounded-\\[40px\\]').forEach((card, i) => {
+      card.classList.add('reveal');
+      card.style.transitionDelay = (i * 0.1) + 's';
+    });
+    document.querySelectorAll('#page-dashboard h1, #page-dashboard h2').forEach((el, i) => {
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i * 0.08) + 's';
+    });
+  }
+
+  // Always re-init reveal observer after applying classes
+  setTimeout(initReveal, 30);
+}
+
+// ── Hook into navigate ──
+(function() {
+  const _nav = window.navigate;
+  window.navigate = function(id) {
+    if (_nav) _nav(id);
+    // Reset all visible so re-enter re-animates
+    setTimeout(() => {
+      document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+        el.classList.remove('visible');
+      });
+      applyPageAnimations(id);
+    }, 50);
+  };
+})();
+
+// ── Run on initial page load ──
+(function() {
+  const initPage = (location.hash.replace('#','')) || 'home';
+  applyPageAnimations(initPage);
+})();
+</script>
+<style>
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.94) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+body { color: rgba(255,255,255,0.88) !important; }
+</style>
+<script>
+// Fix cursor on dynamically shown elements (modals)
+(function() {
+  // Re-attach cursor expand on modal open
+  const origOpen = window.openLoginModal;
+  window.openLoginModal = function() {
+    if(origOpen) origOpen();
+    setTimeout(() => {
+      document.querySelectorAll('#login-modal button, #login-modal input').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          const dot = document.querySelector('#pinq-cursor .cursor-dot');
+          const ring = document.querySelector('#pinq-cursor .cursor-ring');
+          if(dot) dot.style.transform = 'translate(-50%,-50%) scale(2)';
+          if(ring) { ring.style.transform = 'translate(-50%,-50%) scale(1.5)'; ring.style.opacity = '0.3'; }
+        });
+        el.addEventListener('mouseleave', () => {
+          const dot = document.querySelector('#pinq-cursor .cursor-dot');
+          const ring = document.querySelector('#pinq-cursor .cursor-ring');
+          if(dot) dot.style.transform = 'translate(-50%,-50%) scale(1)';
+          if(ring) { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '1'; }
+        });
+      });
+    }, 50);
+  };
+
+  // Also fix on lang-overlay buttons
+  document.querySelectorAll('#lang-overlay button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      const dot = document.querySelector('#pinq-cursor .cursor-dot');
+      const ring = document.querySelector('#pinq-cursor .cursor-ring');
+      if(dot) dot.style.transform = 'translate(-50%,-50%) scale(2)';
+      if(ring) { ring.style.transform = 'translate(-50%,-50%) scale(1.5)'; ring.style.opacity = '0.3'; }
+    });
+    el.addEventListener('mouseleave', () => {
+      const dot = document.querySelector('#pinq-cursor .cursor-dot');
+      const ring = document.querySelector('#pinq-cursor .cursor-ring');
+      if(dot) dot.style.transform = 'translate(-50%,-50%) scale(1)';
+      if(ring) { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '1'; }
+    });
+  });
+
+  // Update modal title dynamically
+  const origSetMode = window.setAuthMode;
+  window.setAuthMode = function(mode) {
+    if(origSetMode) origSetMode(mode);
+    const title = document.getElementById('modal-title');
+    if(title) title.textContent = mode === 'signup' ? 'Create account' : 'Log in';
+  };
+})();
+</script>
+<script src="data/phones-db.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
